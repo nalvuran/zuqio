@@ -192,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 189';
+const APP_VERSION = '0.5 (test) · yapı 190';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -204,7 +204,7 @@ const ls = {
 function toast(msg) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div'); t.className = 'toast' + (S.screen === 'question' ? ' toastq' : ''); t.textContent = msg; t.setAttribute('role', 'status');
-  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4200);
 }
 
 /* ================= ses efektleri (dışarıdan dosya yok, tarayıcıda üretilir) ================= */
@@ -1520,11 +1520,11 @@ V.rooms = () => {
 
 V.join = () => `
   <div class="screen">
-    <div class="top">${backBtn('data-go="friends"')}</div>
+    <div class="top">${backBtn(S.joinPre ? 'data-go="home"' : 'data-go="friends"')}</div>
     <div class="stack">
       <h2>Kodla katıl</h2>
       <p class="muted">Oda sahibinin paylaştığı 6 haneli kodu yaz.</p>
-      <input class="field" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" autocomplete="off" style="font-size:1.8rem;text-align:center;letter-spacing:.2em;font-weight:800">
+      <input class="field" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" value="${esc(S.joinPre || '')}" autocomplete="off" style="font-size:1.8rem;text-align:center;letter-spacing:.2em;font-weight:800">
       <button class="btn primary big" data-act="joincode" ${S.busy ? 'disabled' : ''}><span class="ic">${ICON.play}</span><span class="lb">ODAYA KATIL</span></button>
     </div>
   </div>`;
@@ -2275,7 +2275,7 @@ async function afterLogin() {
   // Uygulama yeniden açılınca her zaman ana ekran gelir. Sadece davet bağlantısıyla gelinirse odaya girilir.
   const code = S.pendingCode;
   S.pendingCode = null; ls.del('zuqio-room');
-  if (code) { const ok = await joinRoom(code, false); if (ok) return; }
+  if (code) { const ok = await joinRoom(code, false); if (ok) return; S.joinPre = code; go('join'); return; }
   go('home');
 }
 
@@ -2511,7 +2511,7 @@ async function joinRoom(code, silent) {
     if (Object.keys(R.players || {}).length >= 32) { S.busy = false; if (!silent) render(); toast('Oda dolu'); return false; }
     await set(ref(db, `rooms/${code}/players/${uid()}`), {name: S.me.name, av: S.me.av, fr: S.me.fr || '', lv: myLv(), online: true, joinedAt: serverTimestamp()});
     S.busy = false; enterRoom(code); return true;
-  } catch (e) { console.error(e); S.busy = false; if (!silent) render(); toast('Odaya katılılamadı'); return false; }
+  } catch (e) { console.error(e); S.busy = false; if (!silent) render(); toast('Odaya katılınamadı (' + (e.code || e.message || 'hata') + ')'); return false; }
 }
 
 /* ================= rakip arıyor bildirimi ================= */
