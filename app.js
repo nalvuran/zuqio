@@ -1,6 +1,7 @@
 import { firebaseConfig, APP_NAME } from './firebase-config.js';
 import { QUESTIONS } from './questions.js';
 import { PACKS } from './questions-packs.js';
+import { qrSvg } from './qr.js';
 const BASE_QS = QUESTIONS.slice(); // günün sorusu herkeste aynı olsun diye sadece hazır sorulardan seçilir
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, reauthenticateWithPopup, deleteUser, signInAnonymously, linkWithPopup, signInWithCredential } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -191,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 185';
+const APP_VERSION = '0.5 (test) · yapı 186';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -1683,6 +1684,19 @@ V.cats = () => {
   </div>`;
 };
 
+const roomUrl = () => location.origin + location.pathname + '?oda=' + S.code;
+function qrOverlay(R, ps) {
+  const names = ps.slice(-24).map(p => `<span class="qrn">${esc(p.name)}</span>`).join('');
+  return `<div class="qrfs" role="dialog" aria-label="Odaya katıl">
+    <button class="btn ghost qrclose" data-act="qrfs">Kapat</button>
+    <h2>Katılmak için kamerayla QR kodu okut</h2>
+    <div class="qrbox">${qrSvg(roomUrl())}</div>
+    <div class="qrcode">Oda kodu <b>${S.code}</b></div>
+    <p class="qrsub">${esc(location.host)} · <b>${ps.length}</b> kişi katıldı</p>
+    <div class="qrnames">${names}</div>
+    ${isHost() && !R.bot ? `<button class="btn startbtn big qrstart" data-act="start" ${S.busy ? 'disabled' : ''}><span class="ic">${ICON.play}</span><span class="lb">OYUNU BAŞLAT</span></button>` : ''}
+  </div>`;
+}
 V.lobby = () => {
   const R = S.R, ps = players(R), host = isHost();
   if (R.study) return `<div class="screen"><div class="grow"></div><p class="status" style="text-align:center">Çalışma hazırlanıyor…</p><div class="grow"></div></div>`;
@@ -1698,6 +1712,7 @@ V.lobby = () => {
       <span class="small muted">Oda kodu</span>
       <div class="code">${S.code}</div>
       <button class="btn ghost" data-act="share">Kodu paylaş</button>
+      ${host ? `<button class="btn outline" data-act="qrfs">${ic('share')}QR kodu ekrana yansıt</button>` : ''}
       <button class="copybtn" data-act="copycode" aria-label="Kodu kopyala"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
     </div>`}
     <div class="row between" style="margin:18px 0 10px"><b>${R.bot ? 'Rakiplerin' : 'Oyuncular'}</b><span class="muted small">${ps.length} kişi</span></div>
@@ -1723,6 +1738,7 @@ V.lobby = () => {
       <div class="chips" style="margin-bottom:10px">${['mix', 'k', 'o', 'z'].map(v => `<button class="${(R.diff || 'mix') === v ? 'on' : ''}" data-act="diff" data-v="${v}">${DIFF_LABEL[v]}</button>`).join('')}</div>`}
       <button class="btn startbtn big" data-act="start" ${S.busy ? 'disabled' : ''}><span class="ic">${ICON.play}</span><span class="lb">OYUNU BAŞLAT</span></button>`
     : `<p class="status">${R.count || 10} soru · ${roomPack(R) ? '' : DIFF_LABEL[R.diff || 'mix'] + ' · '}${esc(catSummary(R))}<br>Oda sahibinin oyunu başlatması bekleniyor…</p>`}
+  ${S.qrFs && host && !R.bot ? qrOverlay(R, ps) : ''}
   </div>`;
 };
 
@@ -3093,6 +3109,7 @@ app.addEventListener('click', e => {
   else if (a === 'quickagain') { const code = S.code, me = uid(); leaveLocal(); S.screen = 'home'; set(ref(db, `rooms/${code}/players/${me}/online`), false).catch(() => {}); quickPlay(); }
   else if (a === 'joincode') joinRoom((document.getElementById('code').value || '').replace(/\D/g, ''));
   else if (a === 'share') shareCode();
+  else if (a === 'qrfs') { S.qrFs = !S.qrFs; render(); }
   else if (a === 'copycode') copyCode();
   else if (a === 'leave') leaveRoom();
   else if (a === 'count') update(roomRef(), {count: +el.dataset.n}).catch(() => toast('Değiştirilemedi'));

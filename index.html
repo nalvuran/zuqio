@@ -551,6 +551,18 @@ body::before{background:radial-gradient(120% 70% at 50% 24%, #2A1D86 0%, var(--b
 .home2 .me-chip .avatar.fr2{box-shadow:0 0 0 3px #3DF5FF, 0 0 14px 4px rgba(61,245,255,.65)}
 .pitem .avatar.fr2{box-shadow:0 0 0 3px #3DF5FF, 0 0 14px 4px rgba(61,245,255,.65)}
 .shopitem .avatar.fr5,.home2 .me-chip .avatar.fr5,.pitem .avatar.fr5{box-shadow:0 0 14px 3px rgba(255,106,0,.55)}
+/* QR yansıtma */
+.qrfs{position:fixed; inset:0; z-index:80; background:var(--bg,#0d0b2b); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px 16px; text-align:center; overflow:auto}
+.qrfs h2{margin:0; font-size:clamp(1.1rem,3.2vw,2rem)}
+.qrbox{width:min(62vh,86vw); max-width:560px; background:#fff; border-radius:18px; padding:6px; box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.qrbox svg{display:block; width:100%; height:auto}
+.qrcode{font-size:clamp(1.2rem,3.4vw,2.2rem)} .qrcode b{letter-spacing:.2em; color:var(--yellow,#ffc21a)}
+.qrsub{margin:0; opacity:.8}
+.qrnames{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:900px}
+.qrn{padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.1); font-size:.85rem}
+.qrclose{position:absolute; top:12px; right:12px}
+.qrstart{max-width:420px; width:100%}
+@media (min-width:900px){.qrfs{flex-direction:column}}
 /* arkadaşlar */
 .chpick{width:100%; text-align:left; color:inherit; font:inherit; cursor:pointer}
 .chpick .chk{margin-left:auto; width:26px; height:26px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-weight:900; color:#3A2600}
