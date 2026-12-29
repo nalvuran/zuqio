@@ -427,6 +427,10 @@ body::before{background:radial-gradient(120% 70% at 50% 24%, #2A1D86 0%, var(--b
 .home2 .me-chip .avatar{box-shadow:0 0 0 2px rgba(230,184,74,.8), 0 0 0 5px rgba(230,184,74,.15)}
 .home2 .coinchip{gap:4px; padding:0 4px 0 8px; background:none; box-shadow:none}
 .home2 .gearbtn{background:none; box-shadow:none}
+.home2 .home-top{position:relative; z-index:3; margin-bottom:8px}
+.home2 .home-top .me-chip{overflow:visible}
+@media (max-height:800px){.home2 .logo4{grid-template-columns:repeat(2,52px); gap:4px}.home2 .logo4 img{width:56px; height:56px; margin:-3px}.home2 .logo4::before{width:150px; height:150px}.home2 .wordmark{font-size:3.6rem}.home2 .slogan{font-size:1.05rem; margin-top:8px}.home2 .hero{margin-top:6px}}
+@media (max-height:700px){.home2 .logo4{grid-template-columns:repeat(2,44px)}.home2 .logo4 img{width:47px; height:47px}.home2 .wordmark{font-size:3rem}}
 .home2 .coinchip .coin{width:25.3px; height:25.3px; margin:0; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .home2 .home-btns{gap:14px !important}
 .home2 .home-btns .btn.big{min-height:60px}

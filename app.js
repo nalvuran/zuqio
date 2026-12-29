@@ -192,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 193';
+const APP_VERSION = '0.5 (test) · yapı 194';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -1329,7 +1329,7 @@ V.home = () => `
     ${ckPop() || frPop() || giftPop() || winPop() || annBanner()}${a2Sheet()}
     <div class="top home-top"><span class="topl"><button class="gearbtn" data-go="settings" aria-label="Ayarlar">${ICON.gear}</button><button class="gearbtn bellbtn" data-go="notifs" aria-label="${notifCount() ? 'Yeni bildirimlerin var' : 'Bildirimler'}">${ICON.bell}${notifCount() ? '<i class="reddot"></i>' : ''}</button></span><button class="me-chip" data-act="openprofile" aria-label="Profili düzenle"><span class="mn">${esc(S.me.name)}</span>${avatar(S.me.av, '', S.me.fr)}<span class="mlv">Seviye ${myLv()}</span></button><button class="coinchip" data-go="shop" aria-label="Mağaza, ${coins()} kurabiye" style="justify-self:end"><b>${coins()}</b>${COIN}</button></div>
     <div class="grow"></div>${LOGO()}
-    <div class="grow" style="min-height:24px">${a2Link()}</div>
+    <div class="grow" style="min-height:14px"></div>
     <div class="stack home-btns" style="gap:14px">
       <button class="btn primary big" data-act="quick" ${S.busy ? 'disabled' : ''}><span class="ic bigic">${ICON.user1}</span><span class="lb">RAKİP BUL</span></button>
       <button class="btn purple big frbtn" data-go="friends"><span class="ic bigic">${ICON.users}</span><span class="lb">ARKADAŞLARINLA OYNA</span>${frIn().length ? `<i class="reddot" aria-label="Yeni arkadaşlık isteği"></i>` : ''}</button>
