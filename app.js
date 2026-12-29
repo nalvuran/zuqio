@@ -123,7 +123,6 @@ function avPremium(i) {
   }
   return `<svg viewBox="3 3 42 42" aria-hidden="true">${g}</svg>`;
 }
-const FREE2 = [22, 23, 24, 25, 26, 27, 28, 29];
 function avFree(i) {
   const k = '#1C1240', st = (w = 2.4) => `fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
   const brows = (y = 17) => `<path d="M12.5 ${y - 1.5}L22 ${y + 3}M35.5 ${y - 1.5}L26 ${y + 3}" ${st(3)}/>`;
@@ -142,7 +141,9 @@ function avFree(i) {
   }
   return `<svg viewBox="3 3 42 42" aria-hidden="true">${g}</svg>`;
 }
+const AV_NEW = {4: 22, 5: 23, 6: 24, 7: 27};
 function avSVG(i){
+  if (AV_NEW[i] != null) return avFree(AV_NEW[i]);
   if (i >= 22) return avFree(i);
   if (i >= 8) return avPremium(i);
   const a = AV[((i % 8) + 8) % 8], c = a.c, k = '#1C1240';
@@ -212,7 +213,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 195';
+const APP_VERSION = '0.5 (test) · yapı 196';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -1334,7 +1335,7 @@ V.profile = () => `
       <input class="field" id="pnm" maxlength="25" autocomplete="nickname" value="${esc(S.draft)}">
       <span class="small muted">Avatarını seç</span>
       <div class="avpick" role="radiogroup" aria-label="Avatar">
-        ${[0, 1, 2, 3, 4, 5, 6, 7].concat(FREE2, SHOP.filter(s => owned(s.id)).map(s => s.av)).map(i => `<button role="radio" aria-checked="${S.pick === i}" aria-label="Avatar ${i + 1}" class="${S.pick === i ? 'on' : ''}" data-act="av" data-i="${i}">${avSVG(i)}</button>`).join('')}
+        ${[0, 1, 2, 3, 4, 5, 6, 7].concat(SHOP.filter(s => owned(s.id)).map(s => s.av)).map(i => `<button role="radio" aria-checked="${S.pick === i}" aria-label="Avatar ${i + 1}" class="${S.pick === i ? 'on' : ''}" data-act="av" data-i="${i}">${avSVG(i)}</button>`).join('')}
       </div>
     </div>
     <div class="grow" style="min-height:16px"></div>
