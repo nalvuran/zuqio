@@ -192,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 191';
+const APP_VERSION = '0.5 (test) · yapı 192';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -2858,6 +2858,7 @@ V.quizzes = () => {
       <p class="muted">Kendi Zuqio’nu oluştur, arkadaşlarınla hemen oyna. İstersen havuza gönder; onaylanınca herkesin oyunlarında çıkar.</p>
       <button class="btn primary big" data-act="qznew"><span class="ic">${ICON.plus || '+'}</span><span class="lb">YENİ ZUQIO</span></button>
       <button class="btn purple big" data-act="pdfnew"><span class="ic">${ICON.doc}</span><span class="lb">PDF’TEN ÜRET</span></button>
+      <button class="btn outline" data-act="qzimpopen">Metinden toplu içe aktar</button>
       ${S.myQuizzes == null ? '<p class="status">Yükleniyor…</p>' : !list.length ? '<div class="card"><p class="small muted">Henüz bir Zuqio’n yok.</p></div>' : list.map(q => {
         const st = stOf(q), n = Object.keys(q.qs || {}).length;
         return `<div class="card stack" style="gap:8px">
@@ -2901,6 +2902,42 @@ async function pdfPages(file) {
     }
     return n > 0 ? n : null;
   } catch (e) { return null; }
+}
+V.qzimp = () => `
+  <div class="screen">
+    <div class="top">${backBtn('data-act="qzimpback"')}</div>
+    <div class="stack" style="gap:12px">
+      <h2>Metinden içe aktar</h2>
+      <label class="small muted" for="impt">Zuqio adı</label>
+      <input class="field" id="impt" maxlength="40" value="${esc((S.imp && S.imp.title) || '')}" placeholder="Örn. Toplantı Yarışma">
+      <label class="small muted" for="impx">Sorular</label>
+      <textarea class="field" id="impx" rows="14" placeholder="1) Soru metni?&#10;A) Şık&#10;B) Doğru şık *&#10;C) Şık&#10;D) Şık&#10;&#10;2) Sonraki soru…">${esc((S.imp && S.imp.text) || '')}</textarea>
+      <p class="small muted">Her soru boş satırla ayrılır. Dört şıktan doğru olanın sonuna * koy. Aktardıktan sonra sorular düzenleme ekranında açılır, kontrol edip KAYDET dediğinde yalnızca sana görünen bir taslak olarak kaydolur.</p>
+    </div>
+    <div class="grow" style="min-height:16px"></div>
+    <div class="stack"><button class="btn primary big" data-act="qzimpgo"><span class="ic">${ICON.play}</span><span class="lb">SORULARI AKTAR</span></button></div>
+  </div>`;
+function parseQzText(txt) {
+  const blocks = String(txt || '').replace(/\r/g, '').split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+  if (!blocks.length) return {err: 'Soru metni boş'};
+  if (blocks.length > QZ_MAX) return {err: 'En fazla ' + QZ_MAX + ' soru aktarılabilir'};
+  const cat = CATS.find(c => /genel/i.test(c)) || NON_EN[0], qs = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const n = i + 1, lines = blocks[i].split('\n').map(l => l.replace(/\*\*/g, '').trim()).filter(Boolean);
+    const qLines = [], opts = [];
+    lines.forEach(l => { const m = l.match(/^[A-Da-d]\s*[).]\s*(.+)$/); if (m) opts.push(m[1].trim()); else if (!opts.length) qLines.push(l); });
+    const q = qLines.join(' ').replace(/^\d+\s*[).:-]\s*/, '').trim();
+    if (!q) return {err: n + '. sorunun metni bulunamadı'};
+    if (q.length > 200) return {err: n + '. soru 200 karakterden uzun'};
+    if (opts.length !== 4) return {err: n + '. soruda 4 şık olmalı (A, B, C, D)'};
+    let right = -1;
+    const clean = opts.map((o, k) => { const hit = /\*\s*$/.test(o) || /\(\s*DOĞRU\s*\)\s*$/i.test(o); if (hit) { if (right >= 0) right = -2; else if (right === -1) right = k; } return o.replace(/\s*\*\s*$/, '').replace(/\s*\(\s*DOĞRU\s*\)\s*$/i, '').trim(); });
+    if (right < 0) return {err: n + '. soruda doğru şıkkı * ile işaretle (tek bir tane)'};
+    if (clean.some(o => !o || o.length > 60)) return {err: n + '. soruda boş ya da 60 karakterden uzun şık var'};
+    const o = [clean[right], ...clean.filter((_, k) => k !== right)];
+    qs.push({t: 'mc', q, o, cat});
+  }
+  return {qs};
 }
 V.pdfgen = () => {
   const P = S.pdf;
@@ -3251,6 +3288,15 @@ app.addEventListener('click', e => {
   else if (a === 'upgrade') upgradeGuest();
   else if (a === 'myquizzes') { if (isGuest()) { guestGate(); return; } S.myQuizzes = S.myQuizzes || null; go('quizzes'); loadMyQuizzes(); }
   else if (a === 'qznew') { S.qz = {title: '', cat: NON_EN[0], qs: [blankQ('mc')], status: 'draft', dur: null}; go('qzedit'); }
+  else if (a === 'qzimpopen') { S.imp = {title: '', text: ''}; go('qzimp'); }
+  else if (a === 'qzimpback') { go('quizzes'); }
+  else if (a === 'qzimpgo') {
+    const t = (document.getElementById('impt') || {}).value || '', x = (document.getElementById('impx') || {}).value || '';
+    S.imp = {title: t, text: x};
+    if (!t.trim()) { toast('Zuqio’na bir ad ver'); return; }
+    const r = parseQzText(x); if (r.err) { toast(r.err); return; }
+    S.qz = {title: t.trim().slice(0, 40), cat: r.qs[0].cat, qs: r.qs, status: 'draft', dur: null}; S.imp = null; toast(r.qs.length + ' soru aktarıldı, kontrol et'); go('qzedit');
+  }
   else if (a === 'qzedit') { const q = S.myQuizzes[el.dataset.id]; S.qz = {id: el.dataset.id, title: q.title, cat: q.cat, status: q.status, why: q.why, summary: q.summary != null ? q.summary : null, dur: q.dur != null ? q.dur : null, src: q.src || null,
       qs: Object.values(q.qs || {}).map(x => x.t === 'num' ? {t: 'num', q: x.q, a: String(x.a), unit: x.unit, cat: x.cat || q.cat} : {t: 'mc', q: x.q, o: x.o.slice(), cat: x.cat || q.cat})}; go('qzedit'); }
   else if (a === 'qzback') { go('quizzes'); }
