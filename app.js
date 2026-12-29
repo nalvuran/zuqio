@@ -213,7 +213,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 197';
+const APP_VERSION = '0.5 (test) · yapı 198';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -3031,7 +3031,7 @@ V.qzedit = () => {
       ${Z.summary != null ? `<label class="small muted" for="qzs">Özet (hataları düzeltebilirsin)</label>
       <textarea class="field" id="qzs" rows="9" maxlength="3000" ${locked ? 'disabled' : ''}>${esc(Z.summary)}</textarea>` : ''}
       <span class="small muted lbl">Cevaplama süresi</span>
-      <div class="chips">${[15, 30, 45, 0].map(n => `<button class="${Z.dur === n ? 'on' : ''}" data-act="qzdur" data-n="${n}" ${locked ? 'disabled' : ''}>${n ? n + ' sn' : 'Süresiz'}</button>`).join('')}</div>
+      <div class="chips">${[15, 20, 30, 45, 0].map(n => `<button class="${(n === 20 ? Z.dur == null && Z.qs.every(q => q.t === 'mc') : Z.dur === n) ? 'on' : ''}" data-act="qzdur" data-n="${n}" ${locked ? 'disabled' : ''}>${n ? n + ' sn' : 'Süresiz'}</button>`).join('')}</div>
       ${Z.dur === 0 ? '<p class="small muted">Süresiz seçersen oda açılmaz; tek başına, acele etmeden çalışırsın.</p>' : ''}
       ${Z.src === 'pdf' && !Z.showQs ? `<div class="card stack" style="gap:8px"><b>${ic('target')}${Z.qs.length} soru hazır</b>
         <p class="small muted">Sorular özetteki bilgilerden hazırlandı ve oyunda sürpriz olarak gelecek. Özeti oku; doğruysa onayla. Oyunda yanlış bir soru görürsen “Soruyu bildir” düğmesini kullanabilirsin.</p></div>` : `${Z.qs.map((q, i) => `
@@ -3322,7 +3322,7 @@ app.addEventListener('click', e => {
   else if (a === 'qzedit') { const q = S.myQuizzes[el.dataset.id]; S.qz = {id: el.dataset.id, title: q.title, cat: q.cat, status: q.status, why: q.why, summary: q.summary != null ? q.summary : null, dur: q.dur != null ? q.dur : null, src: q.src || null,
       qs: Object.values(q.qs || {}).map(x => x.t === 'num' ? {t: 'num', q: x.q, a: String(x.a), unit: x.unit, cat: x.cat || q.cat} : {t: 'mc', q: x.q, o: x.o.slice(), cat: x.cat || q.cat})}; go('qzedit'); }
   else if (a === 'qzback') { go('quizzes'); }
-  else if (a === 'qzdur') { readQz(); S.qz.dur = S.qz.dur === +el.dataset.n ? null : +el.dataset.n; render(); }
+  else if (a === 'qzdur') { readQz(); S.qz.dur = (+el.dataset.n === 20 || S.qz.dur === +el.dataset.n) ? null : +el.dataset.n; render(); } // 20 sn = varsayılan (seçenekli sorularda 20 sn), kurallar yalnızca 0/15/30/45 kabul eder
   else if (a === 'pdfnew') { S.pdf = {file: null, count: 5, dur: 30, busy: false, err: '', ok: ls.get('zuqio-pdfok') === '1'}; go('pdfgen'); }
   else if (a === 'pdfcount') { S.pdf.count = +el.dataset.n; render(); }
   else if (a === 'pdfdur') { S.pdf.dur = +el.dataset.n; render(); }
