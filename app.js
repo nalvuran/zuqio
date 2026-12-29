@@ -192,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 192';
+const APP_VERSION = '0.5 (test) · yapı 193';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -3014,7 +3014,7 @@ V.qzedit = () => {
       ${Z.src === 'pdf' && !Z.showQs ? `<div class="card stack" style="gap:8px"><b>${ic('target')}${Z.qs.length} soru hazır</b>
         <p class="small muted">Sorular özetteki bilgilerden hazırlandı ve oyunda sürpriz olarak gelecek. Özeti oku; doğruysa onayla. Oyunda yanlış bir soru görürsen “Soruyu bildir” düğmesini kullanabilirsin.</p></div>` : `${Z.qs.map((q, i) => `
         <div class="card stack qzq" style="gap:8px" data-i="${i}">
-          <div class="row between"><b>${i + 1}. soru · ${q.t === 'num' ? 'Tahmin' : 'Çoktan seçmeli'}</b>${locked || Z.qs.length < 2 ? '' : `<button class="btn ghost" data-act="qzdel" data-i="${i}" aria-label="Soruyu sil">Sil</button>`}</div>
+          <div class="row between"><b>${i + 1}. soru · ${q.t === 'num' ? 'Tahmin' : 'Çoktan seçmeli'}</b>${locked || Z.qs.length < 2 ? '' : `<span class="row" style="gap:4px"><button class="btn ghost" data-act="qzmv" data-i="${i}" data-d="-1" aria-label="Yukarı taşı" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn ghost" data-act="qzmv" data-i="${i}" data-d="1" aria-label="Aşağı taşı" ${i === Z.qs.length - 1 ? 'disabled' : ''}>↓</button><button class="btn ghost" data-act="qzdel" data-i="${i}" aria-label="Soruyu sil">Sil</button></span>`}</div>
           <select class="field" data-f="cat" aria-label="Kategori" ${locked ? 'disabled' : ''}>${(NON_EN.includes(q.cat) || !q.cat ? NON_EN : [...NON_EN, q.cat]).map(c => `<option ${q.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
           <textarea class="field" data-f="q" maxlength="200" rows="2" placeholder="Soru" ${locked ? 'disabled' : ''}>${esc(q.q)}</textarea>
           ${q.t === 'num' ? `
@@ -3306,6 +3306,7 @@ app.addEventListener('click', e => {
   else if (a === 'pdfdur') { S.pdf.dur = +el.dataset.n; render(); }
   else if (a === 'pdfgo') pdfGenerate();
   else if (a === 'qzadd') { readQz(); S.qz.qs.push(blankQ(el.dataset.t, S.qz.qs.length ? S.qz.qs[S.qz.qs.length - 1].cat : null)); render(); setTimeout(() => { const all = document.querySelectorAll('.qzq'); all[all.length - 1].scrollIntoView({behavior: 'smooth', block: 'center'}); }, 30); }
+  else if (a === 'qzmv') { readQz(); const i = +el.dataset.i, j = i + +el.dataset.d, qs = S.qz.qs; if (j >= 0 && j < qs.length) { [qs[i], qs[j]] = [qs[j], qs[i]]; render(); setTimeout(() => { const c = document.querySelectorAll('.qzq')[j]; if (c) c.scrollIntoView({block: 'center'}); }, 50); } }
   else if (a === 'qzdel') { readQz(); S.qz.qs.splice(+el.dataset.i, 1); render(); }
   else if (a === 'qzsave') saveQz('draft');
   else if (a === 'qzsubmit') { if (confirm('Zuqio onaya gönderilsin mi? Onaylanan sorular herkesin oyunlarında çıkabilir.')) saveQz('pending'); }
