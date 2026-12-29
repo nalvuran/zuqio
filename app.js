@@ -123,7 +123,27 @@ function avPremium(i) {
   }
   return `<svg viewBox="3 3 42 42" aria-hidden="true">${g}</svg>`;
 }
+const FREE2 = [22, 23, 24, 25, 26, 27, 28, 29];
+function avFree(i) {
+  const k = '#1C1240', st = (w = 2.4) => `fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  const brows = (y = 17) => `<path d="M12.5 ${y - 1.5}L22 ${y + 3}M35.5 ${y - 1.5}L26 ${y + 3}" ${st(3)}/>`;
+  const eye2 = y => `<circle cx="18" cy="${y}" r="3.7" fill="#fff"/><circle cx="30" cy="${y}" r="3.7" fill="#fff"/><circle cx="19.2" cy="${y + .6}" r="2" fill="${k}"/><circle cx="28.8" cy="${y + .6}" r="2" fill="${k}"/>`;
+  let g = '';
+  switch (i) {
+    case 22: g = `<circle cx="24" cy="25" r="16" fill="#E5333B"/>${eye2(25)}${brows(18.5)}<path d="M17.5 35Q24 28.5 30.5 35" ${st(2.5)}/>`; break;
+    case 23: g = `<rect x="8" y="9" width="32" height="31" rx="9" fill="#FF8A1F"/><circle cx="18" cy="22" r="2.4" fill="${k}"/><circle cx="30" cy="22" r="2.4" fill="${k}"/>${brows(16)}<rect x="15.5" y="28.5" width="17" height="9" rx="2.5" fill="#fff" stroke="${k}" stroke-width="2"/><path d="M20 28.5V37.5M24 28.5V37.5M28 28.5V37.5M15.5 33H32.5" stroke="${k}" stroke-width="1.4"/>`; break;
+    case 24: g = `<g fill="#A3D12B"><circle cx="17" cy="27" r="11"/><circle cx="31" cy="27" r="11"/><circle cx="24" cy="19" r="11"/><rect x="13" y="26" width="22" height="12" rx="4"/></g><circle cx="17.5" cy="23" r="5" fill="#fff"/><circle cx="30.5" cy="23" r="5" fill="#fff"/><circle cx="19.8" cy="24.3" r="2.3" fill="${k}"/><circle cx="28.2" cy="24.3" r="2.3" fill="${k}"/><path d="M26 15.5Q31 12 35 15" ${st(2.2)}/><path d="M17.5 33Q24 37 31 32" ${st(2.2)}/><ellipse cx="29.5" cy="36.5" rx="2.6" ry="3.3" fill="#FF6B8A" stroke="${k}" stroke-width="1.2"/><rect x="21" y="33.6" width="4" height="4.6" rx="1" fill="#fff" stroke="${k}" stroke-width="1.2"/>`; break;
+    case 25: g = `<polygon points="40,24 32,38 16,38 8,24 16,10 32,10" fill="#6F7B8F" stroke="#6F7B8F" stroke-width="3" stroke-linejoin="round"/><path d="M13.5 23A4.5 4.5 0 0 0 22.5 23Z" fill="#fff"/><path d="M25.5 23A4.5 4.5 0 0 0 34.5 23Z" fill="#fff"/><circle cx="18" cy="25" r="1.7" fill="${k}"/><circle cx="30" cy="25" r="1.7" fill="${k}"/><path d="M12.5 23H23.5M24.5 23H35.5" ${st(2.6)}/><path d="M18.5 35Q24 32 29.5 35" ${st(2.3)}/>`; break;
+    case 26: g = `<rect x="11" y="6" width="26" height="36" rx="13" fill="#9BB86B"/><path d="M14.5 16.5L21.5 23.5M21.5 16.5L14.5 23.5M26.5 16.5L33.5 23.5M33.5 16.5L26.5 23.5" ${st(2.5)}/><path d="M15.5 33H32.5M18.5 29.5V36.5M22.5 29.5V36.5M26.5 29.5V36.5M30.5 29.5V36.5" ${st(2)}/>`; break;
+    case 27: g = `<polygon points="11,17 13,4 21,11" fill="#FF5A5F" stroke="#FF5A5F" stroke-width="2" stroke-linejoin="round"/><polygon points="37,17 35,4 27,11" fill="#FF5A5F" stroke="#FF5A5F" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="26" r="16" fill="#7B2FBF"/><ellipse cx="17.5" cy="25" rx="3.6" ry="2.6" fill="#FFE14D"/><ellipse cx="30.5" cy="25" rx="3.6" ry="2.6" fill="#FFE14D"/><path d="M17.5 23.6V26.4M30.5 23.6V26.4" ${st(1.6)}/>${brows(19)}<path d="M14.5 31Q24 41 33.5 31Z" fill="#fff" stroke="${k}" stroke-width="2" stroke-linejoin="round"/><path d="M19 32.6V35M24 33.2V36.4M29 32.6V35" stroke="${k}" stroke-width="1.3"/>`; break;
+    case 28: g = `<rect x="8" y="8" width="32" height="32" rx="13" fill="#FF5FA2" transform="rotate(-8 24 24)"/><circle cx="24" cy="23" r="8.4" fill="#fff"/><circle cx="24" cy="24" r="3.8" fill="${k}"/><path d="M12.5 13.5L35.5 19.5" ${st(3.2)}/><path d="M15.5 35.5L19.5 32L23.5 35.5L27.5 32L31.5 35.5" ${st(2.4)}/>`; break;
+    case 29: g = `<rect x="8" y="9" width="32" height="31" rx="9" fill="#8D6E63"/><circle cx="17.5" cy="23" r="5.4" fill="#fff"/><circle cx="18.7" cy="23.8" r="2.3" fill="${k}"/><circle cx="31" cy="25" r="2.8" fill="#fff"/><circle cx="31.4" cy="25.2" r="1.4" fill="${k}"/><path d="M11 17Q24 10 37 18" ${st(3.4)}/><path d="M15 34L21.5 31.5L26 35L33 30" ${st(2.3)}/><rect x="22" y="32.8" width="3.4" height="4.2" rx="1" fill="#fff" stroke="${k}" stroke-width="1.1"/>`; break;
+    default: g = '';
+  }
+  return `<svg viewBox="3 3 42 42" aria-hidden="true">${g}</svg>`;
+}
 function avSVG(i){
+  if (i >= 22) return avFree(i);
   if (i >= 8) return avPremium(i);
   const a = AV[((i % 8) + 8) % 8], c = a.c, k = '#1C1240';
   const body = {
@@ -192,7 +212,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 194';
+const APP_VERSION = '0.5 (test) · yapı 195';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -1314,7 +1334,7 @@ V.profile = () => `
       <input class="field" id="pnm" maxlength="25" autocomplete="nickname" value="${esc(S.draft)}">
       <span class="small muted">Avatarını seç</span>
       <div class="avpick" role="radiogroup" aria-label="Avatar">
-        ${[0, 1, 2, 3, 4, 5, 6, 7].concat(SHOP.filter(s => owned(s.id)).map(s => s.av)).map(i => `<button role="radio" aria-checked="${S.pick === i}" aria-label="Avatar ${i + 1}" class="${S.pick === i ? 'on' : ''}" data-act="av" data-i="${i}">${avSVG(i)}</button>`).join('')}
+        ${[0, 1, 2, 3, 4, 5, 6, 7].concat(FREE2, SHOP.filter(s => owned(s.id)).map(s => s.av)).map(i => `<button role="radio" aria-checked="${S.pick === i}" aria-label="Avatar ${i + 1}" class="${S.pick === i ? 'on' : ''}" data-act="av" data-i="${i}">${avSVG(i)}</button>`).join('')}
       </div>
     </div>
     <div class="grow" style="min-height:16px"></div>
