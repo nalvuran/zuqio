@@ -192,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 186';
+const APP_VERSION = '0.5 (test) · yapı 187';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -1549,10 +1549,13 @@ V.how = () => `
   </div>`;
 
 /* ---------- oda ekranları ---------- */
+const spec = (R, id) => !!(R && R.sun && id === R.host); // sunum modunda oda sahibi oynamaz
+const sunOn = () => !!(S.R && S.R.sun && isHost() && !S.R.bot && !S.R.quick && !S.R.study && !S.R.wr && !S.R.chal);
 const players = R => Object.entries((R && R.players) || {}).map(([id, p]) => Object.assign({id}, p)).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 const isHost = () => S.R && S.R.host === uid();
 const myJ = key => { const j = S.R && S.R.jokers && S.R.jokers[uid()]; return j && j[key] !== undefined ? j[key] : null; };
 const ansOf = (R, qi) => (R.answers && R.answers[qi]) || {};
+const playing = R => players(R).filter(p => !spec(R, p.id));
 const hostOnline = () => { const h = S.R && S.R.players && S.R.players[S.R.host]; return !h || h.online !== false; };
 
 const CATS = [...new Set(QUESTIONS.map(q => q.cat))].sort((x, y) => (x === 'İngilizce') - (y === 'İngilizce'));
@@ -1684,6 +1687,72 @@ V.cats = () => {
   </div>`;
 };
 
+/* ================= sunum modu (oda sahibi büyük ekran) ================= */
+const PSHAPE = ['c0', 'c1', 'c2', 'c3'];
+function presLobby() {
+  const R = S.R, ps = playing(R), on = ps.filter(p => p.online !== false);
+  return `<div class="screen pres plobby">
+    <div class="top">${backBtn('data-act="leave"', 'Odayı kapat')}<span class="tag">Sunum modu</span><button class="btn ghost" data-act="tsun" style="margin-left:auto">Sunumdan çık (ayarlar)</button></div>
+    <div class="pgrid">
+      <div class="pleft"><h2 class="ptitle">Katılmak için kamerayla okut</h2>
+        <div class="qrbox">${qrSvg(roomUrl())}</div>
+        <div class="qrcode">Oda kodu <b>${S.code}</b></div>
+        <p class="qrsub">${esc(location.host)}</p></div>
+      <div class="pright"><div class="row between"><b class="pcount">${on.length} kişi katıldı</b><span class="small muted">${esc(R.quiz ? (R.quizTitle || 'Kendi Zuqio’n') + ' · ' + (R.quizN || '') + ' soru' : catSummary(R) + ' · ' + (R.count || 10) + ' soru')}</span></div>
+        <div class="pnames">${ps.map(p => `<span class="pname ${p.online === false ? 'off' : ''}">${avatar(p.av, '', p.fr)}<b>${esc(p.name)}</b></span>`).join('') || '<p class="muted">Henüz kimse katılmadı…</p>'}</div>
+        <button class="btn startbtn big" data-act="start" ${S.busy || !on.length ? 'disabled' : ''}><span class="ic">${ICON.play}</span><span class="lb">OYUNU BAŞLAT</span></button>
+        <p class="small muted" style="text-align:center">Boşluk veya Enter tuşuyla da başlatabilirsin</p></div>
+    </div></div>`;
+}
+function presQuestion() {
+  const R = S.R, qi = R.qi, q = R.questions[qi], isNum = q.t === 'num';
+  return `<div class="screen pres pq">
+    <div class="pqhead"><div class="row" style="gap:10px;flex-wrap:wrap"><span class="tag big">Soru ${qi + 1} / ${R.questions.length}</span><span class="tag big">${esc(q.cat)}${q.sub ? ' · ' + esc(q.sub) : ''}${isNum ? ' · Tahmin' : ''}</span></div>
+      <div class="hex phex" id="hex">${Math.ceil(remaining() / 1000)}</div></div>
+    <div class="bar"><i id="tbar"></i></div>
+    <p class="pqtext">${esc(q.q)}</p>
+    ${isNum ? `<div class="pnum">Telefonundan bir sayı tahmin et${q.unit ? ' · ' + esc(q.unit) : ''}</div>`
+      : `<div class="pans">${q.o.map((o, i) => `<div class="ans ${PSHAPE[i]}">${icon(i)}<span>${esc(o)}</span></div>`).join('')}</div>`}
+    <p class="status pst" id="st">${statusText()}</p></div>`;
+}
+function presReveal() {
+  const R = S.R, qi = R.qi, q = R.questions[qi], rv = (R.reveal && R.reveal[qi]) || {}, a = rv.a, A = ansOf(R, qi);
+  const ps = playing(R), sc = R.scores || {}, gains = rv.gains || {}, last = qi === R.questions.length - 1;
+  let body;
+  if (q.t === 'mc') {
+    const cnt = q.o.map((_, i) => ps.filter(p => A[p.id] && A[p.id].v === i).length), none = ps.filter(p => !A[p.id]).length;
+    body = `<div class="pans">${q.o.map((o, i) => `<div class="ans ${PSHAPE[i]} ${i === a ? 'right' : 'dim'}">${icon(i)}<span>${esc(o)}</span><b class="pcnt">${i === a ? '✓ ' : ''}${cnt[i]}</b></div>`).join('')}</div>
+      <p class="qrsub">${none ? none + ' kişi cevap vermedi' : 'Herkes cevapladı'}</p>`;
+  } else {
+    const near = ps.filter(p => A[p.id]).map(p => ({p, d: Math.abs(A[p.id].v - a), v: A[p.id].v})).sort((x, y) => x.d - y.d).slice(0, 3);
+    body = `<div class="pbig">${fmtQ(q, a)} <small>${esc(q.unit || '')}</small></div>
+      <div class="pnear">${near.map(x => `<span class="pname">${avatar(x.p.av, '', x.p.fr)}<b>${esc(x.p.name)}</b><em>${fmtQ(q, x.v)}</em></span>`).join('')}</div>`;
+  }
+  const top = ps.slice().sort((x, y) => (sc[y.id] || 0) - (sc[x.id] || 0)).slice(0, 5);
+  return `<div class="screen pres prv">
+    <div class="pqhead"><span class="tag big">Soru ${qi + 1} / ${R.questions.length}</span><span class="tag big">Doğru cevap</span></div>
+    <p class="pqtext" style="font-size:clamp(1.2rem,2.6vw,2.4rem)">${esc(q.q)}</p>
+    <div class="prvgrid"><div class="prvl">${body}
+    ${rv.info ? `<div class="card infocard pinfo"><b>Biliyor muydun?</b><p>${esc(rv.info)}</p></div>` : ''}</div>
+    <div class="prvr"><div class="ptop"><b>İlk ${top.length}</b>${top.map((p, i) => `<div class="rank"><span class="n">${i + 1}</span>${avatar(p.av, '', p.fr)}<b>${esc(p.name)}</b><span class="pts">${fmt(sc[p.id] || 0)}</span><span class="delta">${gains[p.id] ? '+' + fmt(gains[p.id]) : ''}</span></div>`).join('')}</div>
+    <button class="btn primary big pnext" data-act="next"><span class="ic">${ICON.play}</span><span class="lb">${last ? 'SONUÇLARI GÖR' : 'SONRAKİ SORU'}</span></button></div></div>
+  </div>`;
+}
+function presFinal() {
+  const R = S.R, sc = R.scores || {}, s = playing(R).sort((a, b) => (sc[b.id] || 0) - (sc[a.id] || 0));
+  const pod = (p, place) => p ? `<div class="ppod p${place}"><span class="pplace">${place}</span>${avatar(p.av, '', p.fr)}<b>${esc(p.name)}</b><span class="pts">${fmt(sc[p.id] || 0)}</span></div>` : '';
+  return `<div class="screen pres pfin">
+    <h2 class="ptitle">Oyun bitti</h2>
+    <div class="ppods">${pod(s[1], 2)}${pod(s[0], 1)}${pod(s[2], 3)}</div>
+    <div class="prest">${s.slice(3).map((p, i) => `<div class="rank"><span class="n">${i + 4}</span>${avatar(p.av, '', p.fr)}<b>${esc(p.name)}</b><span class="pts">${fmt(sc[p.id] || 0)}</span></div>`).join('')}</div>
+    <div class="pfbtns"><button class="btn primary big" data-act="again" ${S.busy ? 'disabled' : ''}><span class="ic">${ICON.play}</span><span class="lb">TEKRAR OYNA</span></button>
+      <button class="btn ghost" data-act="leave">Odayı kapat</button></div></div>`;
+}
+document.addEventListener('keydown', e => {
+  if (!sunOn() || e.target.closest('input,textarea') || (e.key !== ' ' && e.key !== 'Enter')) return;
+  const b = document.querySelector('.pres [data-act=start], .pres [data-act=next], .pres [data-act=again]');
+  if (b && !b.disabled) { e.preventDefault(); b.click(); }
+});
 const roomUrl = () => location.origin + location.pathname + '?oda=' + S.code;
 function qrOverlay(R, ps) {
   const names = ps.slice(-24).map(p => `<span class="qrn">${esc(p.name)}</span>`).join('');
@@ -1698,6 +1767,7 @@ function qrOverlay(R, ps) {
   </div>`;
 }
 V.lobby = () => {
+  if (sunOn()) return presLobby();
   const R = S.R, ps = players(R), host = isHost();
   if (R.study) return `<div class="screen"><div class="grow"></div><p class="status" style="text-align:center">Çalışma hazırlanıyor…</p><div class="grow"></div></div>`;
   if (R.quick) return V.quickLobby();
@@ -1724,6 +1794,8 @@ V.lobby = () => {
     <div class="lsp"></div>
     ${host && !R.bot ? `<div class="card setrow pubrow"><div><b>Odayı herkese aç</b><span class="small muted">${R.public ? 'Açık · Açık odalar listesinde görünüyor' : 'Kapalı · sadece kodu bilenler katılabilir'}</span></div>
       <button class="switch ${R.public ? 'on' : ''}" role="switch" aria-checked="${!!R.public}" aria-label="Odayı herkese aç" data-act="tpublic"></button></div>` : ''}
+    ${host && !R.bot ? `<div class="card setrow pubrow"><div><b>Sunum modu</b><span class="small muted">${R.sun ? 'Açık · Bu ekran projeksiyon için büyük görünür, sen oynamazsın' : 'Kapalı · Büyük ekran için aç; soruları ve sonuçları yansıtırsın'}</span></div>
+      <button class="switch ${R.sun ? 'on' : ''}" role="switch" aria-checked="${!!R.sun}" aria-label="Sunum modu" data-act="tsun"></button></div>` : ''}
     ${host && R.quiz ? `
       <div class="card setrow" style="margin-bottom:14px;padding:10px 16px"><div><b>${ic('doc')}${esc(R.quizTitle || 'Kendi Zuqio’n')}</b><span class="small muted">${R.quizN || ''} soru · topluluk Zuqio’su</span></div>
         <button class="btn ghost" data-act="quizoff">Hazır sorular</button></div>
@@ -1756,7 +1828,7 @@ function remaining() {
 function statusText() {
   const R = S.R; if (!R) return '';
   if (!hostOnline()) return 'Oda sahibinin bağlantısı koptu, bekleniyor…';
-  const ps = players(R).filter(p => p.online !== false), A = ansOf(R, R.qi);
+  const ps = playing(R).filter(p => p.online !== false), A = ansOf(R, R.qi);
   const n = ps.filter(p => A[p.id]).length;
   if (S.q && S.q.frozenUntil > now()) return 'Süre donduruldu';
   if (R.study) return (A[uid()] || (S.q && S.q.sent != null)) ? 'Cevabın alındı' : '';
@@ -1767,6 +1839,7 @@ function statusText() {
 }
 
 V.question = () => {
+  if (sunOn()) return presQuestion();
   const R = S.R, qi = R.qi, q = R.questions[qi];
   const A = ansOf(R, qi), mineV = A[uid()] ? A[uid()].v : (S.q.sent != null ? S.q.sent : null);
   const mineV2 = A[uid()] && A[uid()].v2 != null ? A[uid()].v2 : (S.q.sent2 != null ? S.q.sent2 : null);
@@ -1813,7 +1886,7 @@ V.question = () => {
 function rankList(R, qi) {
   const gains = (R.reveal && R.reveal[qi] && R.reveal[qi].gains) || {};
   const sc = R.scores || {};
-  return players(R).sort((a, b) => (sc[b.id] || 0) - (sc[a.id] || 0)).map((p, i) => `
+  return playing(R).sort((a, b) => (sc[b.id] || 0) - (sc[a.id] || 0)).map((p, i) => `
     <div class="rank ${p.id === uid() ? 'me' : ''}"><span class="n">${i + 1}</span>${avatar(p.av, '', p.fr)}<b>${esc(p.name)}</b>
       <span class="pts">${fmt(sc[p.id] || 0)}</span><span class="delta">${gains[p.id] ? '+' + fmt(gains[p.id]) : ''}</span></div>`).join('');
 }
@@ -1862,6 +1935,7 @@ function whyData(R, qi) {
 }
 
 V.reveal = () => {
+  if (sunOn()) return presReveal();
   const R = S.R, qi = R.qi, q = R.questions[qi], rv = (R.reveal && R.reveal[qi]) || {};
   const mine = ansOf(R, qi)[uid()], gain = (rv.gains || {})[uid()] || 0, a = rv.a;
   let cls, title, sub;
@@ -2018,6 +2092,7 @@ function wrongBlock(R) {
       ${x.info ? `<p class="small muted">${esc(x.info)}</p>` : whyBox((R.gid || R.code) + ':' + x.qi, whyData(R, x.qi))}</div>`).join('')}</div>` : '');
 }
 V.final = () => {
+  if (sunOn()) return presFinal();
   const R = S.R, sc = R.scores || {};
   if (R.study) {
     const total = (R.questions || []).length, ok = Object.values(R.reveal || {}).filter(r => r && r.gains && r.gains[uid()] > 0).length;
@@ -2055,7 +2130,7 @@ V.final = () => {
     </div>
   </div>`;
   }
-  const s = players(R).sort((a, b) => (sc[b.id] || 0) - (sc[a.id] || 0));
+  const s = playing(R).sort((a, b) => (sc[b.id] || 0) - (sc[a.id] || 0));
   const myRank = s.findIndex(p => p.id === uid()) + 1;
   const pod = (p, place, h) => p ? `<div class="pod"><div class="row" style="justify-content:center">${avatar(p.av, '', p.fr)}</div><div class="nm">${esc(p.name)}</div><div class="sc${place === 1 ? ' first' : ''}">${fmt(sc[p.id] || 0)}</div><div class="blk" style="height:${h}px;background:${COLORS[(place - 1) % 4]}">${place}</div></div>` : '<div></div>';
   return `
@@ -2184,7 +2259,11 @@ onAuthStateChanged(auth, async u => {
   } catch (e) { console.error(e); toast('Profil yüklenemedi. Sayfayı yenile.'); }
 });
 
+// Davet bağlantısı (oda, arkadaş, meydan okuma) giriş sırasında sayfa yenilenirse kaybolmasın diye kısa süre saklanır
+const stashPending = (k, v) => { try { ls.set('zuqio-pend-' + k, v + '|' + Date.now()); } catch (e) {} };
+const takePending = k => { const x = ls.get('zuqio-pend-' + k); ls.del('zuqio-pend-' + k); if (!x) return null; const [v, t] = String(x).split('|'); return Date.now() - (+t || 0) < 30 * 60000 ? v : null; };
 async function afterLogin() {
+  for (const [k, f, re] of [['oda', 'pendingCode', /^\d{6}$/], ['f', 'pendingFriend', /^[A-Za-z0-9]{20,40}$/], ['m', 'pendingChal', /^[a-z0-9]{6,16}$/]]) { const v = takePending(k); if (!S[f] && v && re.test(v)) S[f] = v; }
   watchMe(); watchQuick(); loadHidden().then(presTick); setTimeout(() => { nlogMigrate(); if (S.frRaw) frBuild(); }, 1500); setTimeout(checkChalResults, 2500);
   if (S.pendingFriend && isGuest()) { S.pendingFriend = null; setTimeout(() => toast('Arkadaş eklemek için Google ile giriş yapmalısın'), 600); }
   if (S.pendingFriend) {
@@ -2707,7 +2786,7 @@ function hostStep() {
   if (R.status === 'countdown' && typeof R.countAt === 'number' && n >= R.countAt + 3200) doHost(nextQ);
   else if (R.status === 'question' && typeof R.qStartAt === 'number') {
     const qi = R.qi, A = ansOf(R, qi);
-    const online = players(R).filter(p => p.online !== false);
+    const online = playing(R).filter(p => p.online !== false);
     const J0 = R.jokers || {};
     const answered = online.filter(p => A[p.id] && !(J0[p.id] && J0[p.id].second === qi && A[p.id].v2 == null && R.questions[qi].t === 'mc')).length;
     const anyFreeze = Object.values(R.jokers || {}).some(j => j && j.freeze === qi);
@@ -3110,6 +3189,7 @@ app.addEventListener('click', e => {
   else if (a === 'joincode') joinRoom((document.getElementById('code').value || '').replace(/\D/g, ''));
   else if (a === 'share') shareCode();
   else if (a === 'qrfs') { S.qrFs = !S.qrFs; render(); }
+  else if (a === 'tsun') { if (isHost() && S.R) update(roomRef(), {sun: S.R.sun ? null : true}).catch(() => toast('Değiştirilemedi')); }
   else if (a === 'copycode') copyCode();
   else if (a === 'leave') leaveRoom();
   else if (a === 'count') update(roomRef(), {count: +el.dataset.n}).catch(() => toast('Değiştirilemedi'));
@@ -3286,11 +3366,11 @@ V.frlist = () => {
 
 /* ================= başlangıç ================= */
 const qm = new URLSearchParams(location.search).get('m');
-if (qm && /^[a-z0-9]{6,16}$/.test(qm)) { S.pendingChal = qm; history.replaceState(null, '', location.pathname); }
+if (qm && /^[a-z0-9]{6,16}$/.test(qm)) { S.pendingChal = qm; stashPending('m', qm); history.replaceState(null, '', location.pathname); }
 const qf = new URLSearchParams(location.search).get('f');
-if (qf && /^[A-Za-z0-9]{20,40}$/.test(qf)) { S.pendingFriend = qf; history.replaceState(null, '', location.pathname); }
+if (qf && /^[A-Za-z0-9]{20,40}$/.test(qf)) { S.pendingFriend = qf; stashPending('f', qf); history.replaceState(null, '', location.pathname); }
 const qp = new URLSearchParams(location.search).get('oda');
-if (qp && /^\d{6}$/.test(qp)) { S.pendingCode = qp; history.replaceState(null, '', location.pathname); }
+if (qp && /^\d{6}$/.test(qp)) { S.pendingCode = qp; stashPending('oda', qp); history.replaceState(null, '', location.pathname); }
 render();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => {
