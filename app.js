@@ -192,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 187';
+const APP_VERSION = '0.5 (test) · yapı 188';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -2275,7 +2275,7 @@ async function afterLogin() {
   // Uygulama yeniden açılınca her zaman ana ekran gelir. Sadece davet bağlantısıyla gelinirse odaya girilir.
   const code = S.pendingCode;
   S.pendingCode = null; ls.del('zuqio-room');
-  if (code) { const ok = await joinRoom(code, true); if (ok) return; }
+  if (code) { const ok = await joinRoom(code, false); if (ok) return; }
   go('home');
 }
 
