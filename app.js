@@ -213,7 +213,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 196';
+const APP_VERSION = '0.5 (test) · yapı 197';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -2747,7 +2747,8 @@ async function startGame() {
     if (R.quiz) {
       const qz = (S.myQuizzes || {})[R.quiz] || (await get(ref(db, 'quizzes/' + R.quiz))).val();
       if (!qz || !qz.qs) throw new Error('quiz-missing');
-      built = buildGame(0, 'mix', null, shuffle(Object.values(qz.qs)).map(q => Object.assign({cat: qz.cat, d: 'o'}, q)));
+      const qsl = Object.values(qz.qs); // soru sırası yazıldığı gibi kalır, yalnızca şıklar karışır
+      built = buildGame(0, 'mix', null, qsl.map(q => Object.assign({cat: qz.cat, d: 'o'}, q)));
     } else if ((R.chal || R.wr) && S.chalPool) {
       built = buildGame(0, 'mix', null, S.chalPool.slice());
     } else if (roomPack(R)) {
