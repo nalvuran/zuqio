@@ -192,7 +192,7 @@ const buzz = ms => { try {
     for (let i = 0; i < n; i++) setTimeout(() => { try { hapLbl.click(); } catch (e) {} }, i * 38);
   }
 } catch (e) {} };
-const APP_VERSION = '0.5 (test) · yapı 190';
+const APP_VERSION = '0.5 (test) · yapı 191';
 const icon = i => `<img src="ic${i}.png" alt="" draggable="false">`;
 const avatar = (av, cls = '', fr = '') => `<div class="avatar ${cls} ${/^fr[0-9]+$/.test(fr || '') ? fr : ''}">${avSVG(av || 0)}</div>`;
 const backBtn = (act, label = 'Geri') => `<button class="back" ${act}>${ICON.back}${label}</button>`;
@@ -2447,7 +2447,17 @@ function onRoom(R) {
     if (wasQuickLobby) { toast('Oda kapandı, yeni rakip aranıyor'); quickPlay(); return; }
     toast('Oda kapatıldı'); go('home'); return;
   }
-  if (!R.players || !R.players[uid()]) { leaveLocal(); toast('Odadan çıktın'); go('home'); return; }
+  if (!R.players || !R.players[uid()]) {
+    // Lobideyken kaydımız görünmüyorsa (yazma gecikmesi/geri alınma) bir kez kendimizi yeniden ekleyip bekleriz
+    if (R.status === 'lobby' && S.me && S.rejoin !== S.code) {
+      S.rejoin = S.code; const c = S.code;
+      set(ref(db, `rooms/${c}/players/${uid()}`), {name: S.me.name, av: S.me.av, fr: S.me.fr || '', lv: myLv(), online: true, joinedAt: serverTimestamp()})
+        .catch(e => { console.error(e); if (S.code === c) { leaveLocal(); go('home'); toast('Odaya eklenemedin (' + (e.code || 'hata') + ')'); } });
+      return;
+    }
+    leaveLocal(); toast('Odadan çıktın'); go('home'); return;
+  }
+  S.rejoin = null;
   const np = Object.keys(R.players || {}).length;
   if (S.lastN != null && np > S.lastN && R.status === 'lobby') SFX.play('pop');
   S.lastN = np;
