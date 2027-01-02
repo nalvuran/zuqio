@@ -1,7 +1,7 @@
 import { firebaseConfig, APP_NAME } from './firebase-config.js';
 import { QUESTIONS } from './questions.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { initializeAuth, setPersistence, browserLocalPersistence, browserSessionPersistence, indexedDBLocalPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeAuth, setPersistence, browserLocalPersistence, browserSessionPersistence, indexedDBLocalPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const fb = initializeApp(firebaseConfig, 'admin');
@@ -64,6 +64,7 @@ function vLogin() {
       <label>Şifre<input class="field" id="pw" type="password" autocomplete="current-password" required></label>
       <label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="rm" ${lsGet('zq_admin_rm') === '0' ? '' : 'checked'}> Beni hatırla</label>
       <button class="btn primary" type="submit">Giriş yap</button>
+      <button class="btn" type="button" id="pwreset">Şifremi unuttum</button>
     </form>
     <p class="muted small">Bu sayfa sadece yöneticiler içindir.</p>
   </div>`;
@@ -408,6 +409,13 @@ app.addEventListener('submit', async e => {
   const rm = document.getElementById('rm').checked; lsSet('zq_admin_rm', rm ? '1' : '0'); lsSet('zq_admin_em', rm ? em : '');
   try { await setPersistence(auth, rm ? browserLocalPersistence : browserSessionPersistence); await signInWithEmailAndPassword(auth, em, pw); }
   catch (err) { toast(['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err.code) ? 'E-posta veya şifre hatalı' : 'Giriş yapılamadı (' + err.code + ')'); }
+});
+app.addEventListener('click', async e => {
+  if (!e.target.closest || !e.target.closest('#pwreset')) return;
+  const em = document.getElementById('em').value.trim();
+  if (!em) { toast('Önce e-posta adresini yaz'); return; }
+  try { await sendPasswordResetEmail(auth, em); } catch (err) { if (err.code !== 'auth/user-not-found') { toast('Gönderilemedi (' + err.code + ')'); return; } }
+  toast('Bu adres kayıtlıysa sıfırlama bağlantısı gönderildi. Spam klasörüne de bak.');
 });
 app.addEventListener('focusout', () => setTimeout(() => { if (S.dirty) render(); }, 0));
 app.addEventListener('input', e => {
